@@ -30,7 +30,7 @@
 
 ### 2.1 전체 파이프라인
 
-![메인 경로 — 실시간 탐지](assets/main_path_diagram.png)
+![메인 경로 — 실시간 탐지](docs/diagrams/main_path_diagram.png)
 
 메인 EventBridge 룰(`guardrail-main-detection-rule`)의 실제 이벤트 패턴은 다음과 같다.
 
@@ -59,7 +59,7 @@ R1~R6, C1은 모두 CloudTrail → EventBridge(메인 룰) → SQS → Lambda라
 
 Watchdog은 이 문제를 해결하기 위해 별도의 EventBridge 룰(`guardrail-watchdog-rule`)이 CloudTrail·EventBridge·Lambda·SQS 자체의 변경 이벤트를 감시하고, Lambda를 경유하지 않고 SNS(`guardrail-watchdog-alerts`)로 직통 알림을 보내는 구조다.
 
-![Watchdog 경로 — 파이프라인 자기 감시](assets/watchdog_diagram.png)
+![Watchdog 경로 — 파이프라인 자기 감시](docs/diagrams/watchdog_diagram.png)
 
 실제 룰의 이벤트 패턴은 다음과 같다.
 
@@ -179,7 +179,7 @@ AWS Service Quotas 확인 결과, 해당 계정의 Lambda 동시 실행(Concurre
 
 CloudTrail이 S3에 영구 저장하는 로그를 SQL로 조회할 수 있도록 Athena 환경을 구축했다.
 
-![사후 조사 경로 — Athena](assets/athena_diagram.png)
+![사후 조사 경로 — Athena](docs/diagrams/athena_diagram.png)
 
 수동으로 작성한 `CREATE EXTERNAL TABLE` DDL(Hive STRUCT 문법, `type` 필드명 포함)이 문법 에러를 반복적으로 발생시켜(원인은 명확히 규명하지 못함, 엔진 버전 차이로 추정), 대신 CloudTrail 콘솔이 제공하는 "Athena 테이블 생성" 마법사로 우회해 테이블(`cloudtrail_logs_aws_cloudtrail_logs_568256617002_351ab5a9`)을 생성했다. 이 테이블은 파티션 프로젝션 없이 `LOCATION` 하위를 전체 스캔하는 방식이며, 현재는 로그 데이터 양이 적어 문제가 없다.
 
