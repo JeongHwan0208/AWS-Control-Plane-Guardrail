@@ -30,7 +30,7 @@
 
 ### 2.1 전체 파이프라인
 
-![메인 경로 — 실시간 탐지](diagrams/main_path_diagram.png)
+![메인 경로 — 실시간 탐지](assets/main_path_diagram.png)
 
 메인 EventBridge 룰(`guardrail-main-detection-rule`)의 실제 이벤트 패턴은 다음과 같다.
 
@@ -59,7 +59,7 @@ R1~R6, C1은 모두 CloudTrail → EventBridge(메인 룰) → SQS → Lambda라
 
 Watchdog은 이 문제를 해결하기 위해 별도의 EventBridge 룰(`guardrail-watchdog-rule`)이 CloudTrail·EventBridge·Lambda·SQS 자체의 변경 이벤트를 감시하고, Lambda를 경유하지 않고 SNS(`guardrail-watchdog-alerts`)로 직통 알림을 보내는 구조다.
 
-![Watchdog 경로 — 파이프라인 자기 감시](diagrams/watchdog_diagram.png)
+![Watchdog 경로 — 파이프라인 자기 감시](assets/watchdog_diagram.png)
 
 실제 룰의 이벤트 패턴은 다음과 같다.
 
@@ -179,7 +179,7 @@ AWS Service Quotas 확인 결과, 해당 계정의 Lambda 동시 실행(Concurre
 
 CloudTrail이 S3에 영구 저장하는 로그를 SQL로 조회할 수 있도록 Athena 환경을 구축했다.
 
-![사후 조사 경로 — Athena](diagrams/athena_diagram.png)
+![사후 조사 경로 — Athena](assets/athena_diagram.png)
 
 수동으로 작성한 `CREATE EXTERNAL TABLE` DDL(Hive STRUCT 문법, `type` 필드명 포함)이 문법 에러를 반복적으로 발생시켜(원인은 명확히 규명하지 못함, 엔진 버전 차이로 추정), 대신 CloudTrail 콘솔이 제공하는 "Athena 테이블 생성" 마법사로 우회해 테이블(`cloudtrail_logs_aws_cloudtrail_logs_568256617002_351ab5a9`)을 생성했다. 이 테이블은 파티션 프로젝션 없이 `LOCATION` 하위를 전체 스캔하는 방식이며, 현재는 로그 데이터 양이 적어 문제가 없다.
 
@@ -228,8 +228,6 @@ R3와 R4는 특정 사례보다 업계 전반의 표준 패턴/카테고리에 �
 | C1 셀프 발급 `CreateAccessKey` 단독 | 탐지 공백 | MFA 비활성화 없이 Stage2만 발생하는 경우 C1은 무신호(R6의 약한 Low만 존재) |
 | Watchdog 자기 보호 | 근본적 한계 | 메인 파이프라인과 자원은 분리했으나 동일 계정 내에 있어 Admin 탈취 시 Watchdog도 함께 삭제될 수 있음 |
 | Athena 테이블 파티션 | 미적용 | 마법사가 비파티션 테이블로 생성, 현재는 데이터 양이 적어 문제없음 |
-| 장애 복구 테스트(Event Source Mapping 비활성화 후 재활성화) | 스킵 | 기존 DLQ/멱등성/부하테스트로 유사 시나리오의 핵심 메커니즘은 검증됨, 시간 관계상 별도 진행 안 함 |
-| Terraform 전환 | 미적용 | 핵심 파이프라인용 `.tf` 코드 초안까지는 작성했으나 실제 `import` 및 적용은 진행하지 않음 |
 | Incident Response Runbook | 미작성 | Critical 탐지 항목별 대응 절차 문서화는 하지 않음 |
 
 ---
