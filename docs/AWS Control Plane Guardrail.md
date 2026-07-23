@@ -30,7 +30,7 @@
 
 ### 2.1 전체 파이프라인
 
-![메인 경로 — 실시간 탐지](docs/diagrams/main_path_diagram.png)
+![메인 경로 — 실시간 탐지](diagrams/main_path_diagram.png)
 
 메인 EventBridge 룰(`guardrail-main-detection-rule`)의 실제 이벤트 패턴은 다음과 같다.
 
