@@ -106,7 +106,7 @@ C1은 R1/R6을 대체하지 않고 그 위에 얹는 추가 신호로 설계했�
 
 계정의 Lambda 동시 실행 한도가 AWS 기본값(1,000)이 아니라 10으로 설정되어 있음을 Service Quotas에서 확인했고, 10,000건 부하테스트에서 이 한도를 실제로 초과하는 스로틀링(최대 36건) 상황에서도 유실 없이 처리됨을 확인했습니다.
 
-검증 범위는 "SQS 수신 이후"로 한정합니다 — CloudTrail→EventBridge 구간의 대량 트래픽 처리 능력은 이번 검증 범위 밖입니다. 자세한 측정 방법과 표본 크기 한계는 [`docs/final_report.md`](docs/final_report.md) 4장을 참고해주세요.
+검증 범위는 "SQS 수신 이후"로 한정합니다 — CloudTrail→EventBridge 구간의 대량 트래픽 처리 능력은 이번 검증 범위 밖입니다. 자세한 측정 방법과 표본 크기 한계는 [`docs/final_report.md`](docs/AWS Control Plane Guardrail.md) 4장을 참고해주세요.
 
 ---
 
@@ -138,5 +138,5 @@ R3와 R4는 특정 사례보다 업계 전반의 표준 패턴에 가깝다는 �
 
 ## Links
 
-- Report: [`docs/final_report.md`](docs/final_report.md) / [`docs/final_report.docx`](docs/final_report.docx)
+- Report: [`docs/final_report.md`](docs/AWS Control Plane Guardrail.md) / [`docs/final_report.docx`](docs/AWS Control Plane Guardrail.md)
 - Threat Intelligence Mapping: [`docs/threat_intel_mapping.md`](docs/threat_intel_mapping.md)
