@@ -138,5 +138,5 @@ R3와 R4는 특정 사례보다 업계 전반의 표준 패턴에 가깝다는 �
 
 ## Links
 
-- Report: [`docs/final_report.md`](docs/AWS Control Plane Guardrail.md) / [`docs/final_report.docx`](docs/AWS Control Plane Guardrail.md)
+- Report: [`docs/AWS Control Plane Guardrail.md`](docs/AWS Control Plane Guardrail.md) / [`docs/AWS Control Plane Guardrail.md`](docs/AWS Control Plane Guardrail.md)
 - Threat Intelligence Mapping: [`docs/threat_intel_mapping.md`](docs/threat_intel_mapping.md)
