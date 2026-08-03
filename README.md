@@ -61,6 +61,14 @@ IAM·STS 같은 글로벌 서비스 이벤트는 `us-east-1`에도 기록되므�
 
 CloudTrail이 S3에 영구 저장하는 로그를 Athena로 SQL 조회할 수 있게 구성한 경로입니다. 탐지 이후 특정 Principal·Source IP·Access Key를 기준으로 전후 행위를 조회하는 쿼리 3종을 작성했고, 실제 CloudTrail 데이터로 결과를 반환하는 것까지 확인했습니다.
 
+![CloudTrail 콘솔 Athena 테이블 생성 성공](docs/evidence/athena_table_created.png)
+
+*CloudTrail 콘솔의 "Athena 테이블 생성" 마법사로 테이블 생성 성공 확인.*
+
+![Athena 쿼리 실행 결과 — 실제 CloudTrail 데이터](docs/evidence/athena_query_result_sample.png)
+
+*Athena 쿼리 실행 결과 — 실제 CloudTrail 이벤트가 정상 조회됨.*
+
 ---
 
 ## Detection Rules
@@ -90,6 +98,10 @@ C1은 R1/R6을 대체하지 않고 그 위에 얹는 추가 신호로 설계했�
 | Watchdog | 메인 탐지 룰을 실제로 Disable | 탐지 → 전달 → SNS 이메일 수신 확인 |
 | R2~R5 | 로컬 재현 후 Lambda 콘솔에서 동일 이벤트 실행 | 로컬-AWS 결과 일치, 오탐 방지 케이스(80/443 포트 등)도 확인 |
 
+![R1 자가부여 Critical + C1 체인 완성 Critical 동시 발화 실제 로그](docs/evidence/r1_c1_detection_log.png)
+
+*CloudWatch Logs — Stage3(AttachUserPolicy) 이벤트에서 R1(자가부여)과 C1(체인 완성)이 동시에 Critical로 발화하고, SNS 알림이 각각 발행된 실제 로그.*
+
 ---
 
 ## Reliability & Load Test
@@ -106,7 +118,27 @@ C1은 R1/R6을 대체하지 않고 그 위에 얹는 추가 신호로 설계했�
 
 계정의 Lambda 동시 실행 한도가 AWS 기본값(1,000)이 아니라 10으로 설정되어 있음을 Service Quotas에서 확인했고, 10,000건 부하테스트에서 이 한도를 실제로 초과하는 스로틀링(최대 36건) 상황에서도 유실 없이 처리됨을 확인했습니다.
 
-검증 범위는 "SQS 수신 이후"로 한정합니다 — CloudTrail→EventBridge 구간의 대량 트래픽 처리 능력은 이번 검증 범위 밖입니다. 자세한 측정 방법과 표본 크기 한계는 [`docs/final_report.md`](docs/AWS Control Plane Guardrail.md) 4장을 참고해주세요.
+![AWS Service Quotas — Lambda 동시 실행 할당량 10](docs/evidence/service_quotas_concurrency_10.png)
+
+*Service Quotas 콘솔 — 적용된 계정 수준 할당량이 AWS 기본값(1,000)이 아닌 10으로 표시됨.*
+
+![Lambda 스로틀 발생 그래프 — 최대 36건](docs/evidence/lambda_throttle_36.png)
+
+*CloudWatch Throttles 지표 — 10,000건 전송 구간에서 스로틀이 최대 36건까지 발생함.*
+
+![SQS 대기 메시지 수 그래프 — 소진 확인](docs/evidence/sqs_queue_drain.png)
+
+*ApproximateNumberOfMessagesVisible — 전송 직후 잠깐 쌓였다가 완전히 0으로 소진됨.*
+
+![DLQ 지표 — 전 항목 0](docs/evidence/dlq_zero_10k.png)
+
+*guardrail-detection-dlq 지표 6종 — 전부 0으로, 스로틀링 발생에도 DLQ 이동이 없었음을 확인.*
+
+![10,000건 규모 C1 체인 실제 탐지 로그](docs/evidence/c1_10k_detection_log.png)
+
+*CloudWatch Logs — 10,000건 부하테스트 중 C1 체인 2세트가 각각 Critical로 발화하고 SNS 알림이 발행된 실제 로그.*
+
+검증 범위는 "SQS 수신 이후"로 한정합니다 — CloudTrail→EventBridge 구간의 대량 트래픽 처리 능력은 이번 검증 범위 밖입니다. 자세한 측정 방법과 표본 크기 한계는 [`docs/AWS Control Plane Guardrail.md`](docs/AWS%20Control%20Plane%20Guardrail.md) 4장을 참고해주세요.
 
 ---
 
@@ -138,5 +170,5 @@ R3와 R4는 특정 사례보다 업계 전반의 표준 패턴에 가깝다는 �
 
 ## Links
 
-- Report: [`docs/AWS Control Plane Guardrail.md`](docs/AWS Control Plane Guardrail.md) / [`docs/AWS Control Plane Guardrail.md`](docs/AWS Control Plane Guardrail.md)
+- Report: [`docs/AWS Control Plane Guardrail.md`](docs/AWS%20Control%20Plane%20Guardrail.md) / [`docs/AWS Control Plane Guardrail.docx`](docs/AWS%20Control%20Plane%20Guardrail.docx)
 - Threat Intelligence Mapping: [`docs/threat_intel_mapping.md`](docs/threat_intel_mapping.md)
